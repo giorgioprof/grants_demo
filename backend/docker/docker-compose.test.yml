@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  test:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ../app:/app/app
+      - test-coverage:/app/htmlcov
+    command: sh -c "cd /app/app && pytest -v --cov=app --cov-report=html --cov-report=term --cov-report=xml -m 'unit or e2e'"
+    environment:
+      - DATABASE_USER=test
+      - DATABASE_PASSWORD=test
+      - DATABASE_DB=test
+      - DATABASE_HOST=localhost
+      - JWT_SECRET_KEY=test-secret-key-for-testing-only
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRATION_MINUTES=30
+      - PYTHONPATH=/app:/app/app
+
+  test-unit:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ../app:/app/app
+    command: sh -c "cd /app/app && pytest -v -m unit --cov=app --cov-report=term"
+    environment:
+      - DATABASE_USER=test
+      - DATABASE_PASSWORD=test
+      - DATABASE_DB=test
+      - DATABASE_HOST=localhost
+      - JWT_SECRET_KEY=test-secret-key-for-testing-only
+      - JWT_ALGORITHM=HS256
+      - PYTHONPATH=/app:/app/app
+
+  test-e2e:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ../app:/app/app
+    command: sh -c "cd /app/app && pytest -v -m e2e --cov=app --cov-report=term"
+    environment:
+      - DATABASE_USER=test
+      - DATABASE_PASSWORD=test
+      - DATABASE_DB=test
+      - DATABASE_HOST=localhost
+      - JWT_SECRET_KEY=test-secret-key-for-testing-only
+      - JWT_ALGORITHM=HS256
+      - PYTHONPATH=/app:/app/app
+
+volumes:
+  test-coverage:

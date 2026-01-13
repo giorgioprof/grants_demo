@@ -1,0 +1,38 @@
+
+# Web Framework
+fastapi
+uvicorn
+gunicorn
+asyncclick
+
+# GraphQL
+strawberry-graphql[fastapi]==0.219.0
+
+# Database
+aiosqlite
+sqlalchemy
+sqlmodel
+sqladmin
+asyncpg
+alembic
+psycopg2-binary
+
+# Authentication
+pyjwt==2.8.0
+passlib[argon2]
+
+# Utilities
+python-dotenv==1.0.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+httpx
+itsdangerous
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+pytest-mock==3.12.0
+pytest-cov==4.1.0
+httpx==0.26.0
+faker==22.6.0
+aiosqlite==0.19.0

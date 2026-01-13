@@ -1,0 +1,51 @@
+services:
+  database:
+    restart: always
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_DB}
+    volumes:
+      - ../var/db:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  grants_service:
+    environment:
+      ENV: ${ENV}
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      DATABASE_DB: ${DATABASE_DB}
+      DEBUG: ${DEBUG:-0}
+      PYTHONPATH: /app:/app/app
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: always
+    image: grants_service_base
+    volumes:
+      - ../app:/app/app
+      - ../etc:/app/etc
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    command: >
+      sh -c "
+        echo 'Waiting for database to be ready...';
+        cd /app/app && python manage.py initialize;
+        echo 'Starting application...';
+        exec gunicorn main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8081 --timeout 120
+      "

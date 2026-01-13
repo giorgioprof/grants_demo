@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "filters": {
+    "requestId": {
+      "()": "app.etc.logging_filter.RequestIDFilter"
+    }
+  },
+  "formatters": {
+    "json": {
+      "class": "app.etc.json_formatter.JSONFormatter",
+      "format": "%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] [Request id: %(request_id)s]  %(message)s"
+    },
+    "normalFormatter": {
+      "format": "%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] [Request id: %(request_id)s]  %(message)s"
+    },
+    "detailedFormatter": {
+      "format": "%(asctime)s loglevel=%(levelname)-6s %(funcName)s() [%(request_id)s] Line: %(lineno)-4d %(message)s   call_trace=%(pathname)s L%(lineno)-4d"
+    }
+  },
+  "handlers": {
+    "consoleHandler": {
+      "class": "logging.StreamHandler",
+      "level": "INFO",
+      "filters": ["requestId"],
+      "formatter": "json",
+      "stream": "ext://sys.stdout"
+    },
+    "detailedConsoleHandler": {
+      "class": "logging.StreamHandler",
+      "level": "INFO",
+      "formatter": "detailedFormatter",
+      "stream": "ext://sys.stdout"
+    }
+  },
+  "loggers": {
+    "root": {
+      "level": "INFO",
+      "handlers": ["consoleHandler"]
+    },
+    "uvicorn.access": {
+      "level": "INFO",
+      "handlers": ["consoleHandler"]
+    },
+    "uvicorn.error": {
+      "level": "INFO",
+      "handlers": ["consoleHandler"]
+    }
+  }
+}
